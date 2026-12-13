@@ -18,8 +18,13 @@ WAREHOUSE_GOALS = {'warehouse': WAREHOUSE_GOAL, 'warehouse_2': WAREHOUSE_2_GOAL}
 
 
 def write_warehouse_scene(compact_path, warehouse_path, output):
+    # Gazebo Fortress reads the literal ignition:expressed_in spelling on fdir1.
+    ET.register_namespace('ignition', 'http://ignitionrobotics.org')
     tree = ET.parse(compact_path)
     world = tree.getroot().find('world')
+    # The assembled scene is written outside the installed worlds directory.
+    for uri in world.findall("model[@name='rover']//mesh/uri"):
+        uri.text = (Path(compact_path).parent / uri.text).resolve(strict=True).as_uri()
     warehouse = ET.parse(warehouse_path).getroot().find('world')
     second_warehouse = warehouse_path.parent.name == 'warehouse_2'
     start = WAREHOUSE_2_START if second_warehouse else WAREHOUSE_START

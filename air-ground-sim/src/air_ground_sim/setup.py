@@ -18,6 +18,7 @@ setup(
         ('share/' + package, ['package.xml']),
         ('share/' + package + '/launch', glob('launch/*.launch.py')),
         ('share/' + package + '/worlds', glob('worlds/*.sdf')),
+        ('share/' + package + '/worlds/meshes', glob('worlds/meshes/*.dae')),
         ('share/' + package + '/maps/warehouse', glob('maps/warehouse/*')),
         *warehouse_2_files.items(),
     ],
@@ -28,6 +29,7 @@ setup(
         'lora = air_ground_sim.nodes:lora_main',
         'ground = air_ground_sim.nodes:ground_main',
         'air = air_ground_sim.nodes:air_main',
+        'keyboard_control = air_ground_sim.keyboard_control:main',
         'check_demo = air_ground_sim.check_demo:main',
     ]},
 )

@@ -80,17 +80,20 @@ def start(context):
             parameters=[{'use_sim_time': True}],
             on_exit=[Shutdown(reason='Hybrid A* service exited')],
         ))
-    nodes = {
-        'tof': {},
-        'lora': {'delay_ms': setting('lora_delay_ms', float),
-                 'packet_loss': setting('lora_packet_loss', float),
-                 'bitrate_bps': setting('lora_bitrate_bps', int)},
-        'ground': {'avoid': avoid, 'planner': planner, 'scene': scene,
-                   'map_yaml': str(warehouse / 'map.yaml') if warehouse_scene else '',
-                   'stop_distance_m': setting('stop_distance_m', float)},
-        'air': {'avoid': avoid, 'scene': scene, 'auto_start': setting('auto_start', bool),
-                'rover_speed_mps': setting('rover_speed_mps', float)},
-    }
+    nodes = {'tof': {}}
+    if scenario == 'keyboard':
+        nodes['keyboard_control'] = {'rover_speed_mps': setting('rover_speed_mps', float)}
+    elif scenario != 'manual':
+        nodes.update({
+            'lora': {'delay_ms': setting('lora_delay_ms', float),
+                     'packet_loss': setting('lora_packet_loss', float),
+                     'bitrate_bps': setting('lora_bitrate_bps', int)},
+            'ground': {'avoid': avoid, 'planner': planner, 'scene': scene,
+                       'map_yaml': str(warehouse / 'map.yaml') if warehouse_scene else '',
+                       'stop_distance_m': setting('stop_distance_m', float)},
+            'air': {'avoid': avoid, 'scene': scene, 'auto_start': setting('auto_start', bool),
+                    'rover_speed_mps': setting('rover_speed_mps', float)},
+        })
     for executable, parameters in nodes.items():
         actions.append(Node(
             package='air_ground_sim', executable=executable, output='screen',
@@ -102,8 +105,9 @@ def start(context):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument('scenario', default_value='avoid', choices=['avoid', 'stop'],
-                              description='Navigate to a goal or drive until ToF stops the rover.'),
+        DeclareLaunchArgument('scenario', default_value='avoid',
+                              choices=['avoid', 'stop', 'manual', 'keyboard'],
+                              description='Navigate, stop at the wall, or drive via Twist or keyboard.'),
         DeclareLaunchArgument('scene', default_value='compact', choices=['compact', *WAREHOUSE_GOALS],
                               description='Small demo or an imported warehouse.'),
         DeclareLaunchArgument('planner', default_value='auto', choices=['auto', 'grid', 'autoware'],
